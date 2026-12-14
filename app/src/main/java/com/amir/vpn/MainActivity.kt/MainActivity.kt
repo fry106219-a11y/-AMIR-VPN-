@@ -2,10 +2,11 @@
 package com.amir.vpn
 
 import android.app.Activity
+import android.net.VpnService
 import android.os.Bundle
+import android.content.Intent
 import android.graphics.Color
 import android.view.Gravity
-import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -13,7 +14,6 @@ import android.widget.TextView
 class MainActivity : Activity() {
 
     private lateinit var status: TextView
-    private var connected = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,28 +27,28 @@ class MainActivity : Activity() {
 
         val title = TextView(this).apply {
             text = "AMIR VPN"
-            textSize = 30f
+            textSize = 32f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
         }
 
         status = TextView(this).apply {
-            text = "وضعیت: قطع"
+            text = "وضعیت: آماده"
             textSize = 20f
             setTextColor(Color.LTGRAY)
             gravity = Gravity.CENTER
         }
 
         val button = Button(this).apply {
-            text = "اتصال آزمایشی"
+            text = "درخواست مجوز VPN"
             setOnClickListener {
-                connected = !connected
-                status.text = if (connected) {
-                    "وضعیت: حالت نمایشی"
+                val intent = VpnService.prepare(this@MainActivity)
+
+                if (intent != null) {
+                    startActivityForResult(intent, 100)
                 } else {
-                    "وضعیت: قطع"
+                    status.text = "مجوز VPN قبلاً داده شده است"
                 }
-                text = if (connected) "قطع" else "اتصال آزمایشی"
             }
         }
 
@@ -57,5 +57,22 @@ class MainActivity : Activity() {
         layout.addView(button)
 
         setContentView(layout)
+    }
+
+    @Deprecated("For compatibility")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == 100) {
+            status.text = if (resultCode == RESULT_OK) {
+                "مجوز VPN تأیید شد؛ موتور اتصال هنوز نصب نشده"
+            } else {
+                "مجوز VPN رد شد"
+            }
+        }
     }
 }
