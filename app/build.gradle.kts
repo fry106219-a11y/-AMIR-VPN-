@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "com.amir.vpn"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -29,5 +29,8 @@ android {
 
 dependencies {
     implementation("com.wireguard.android:tunnel:1.0.20260102")
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.3")
+
+    coreLibraryDesugaring(
+        "com.android.tools:desugar_jdk_libs:2.0.3"
+    )
 }
